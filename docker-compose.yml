@@ -1,0 +1,35 @@
+version: '3.9'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: secret123
+      MONGO_INITDB_DATABASE: catalog
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - app_network
+
+  product-catalog:
+    build: .
+    container_name: product-catalog
+    ports:
+      - "8080:8080"
+    environment:
+      MONGODB_URI: mongodb://admin:secret123@mongodb:27017/catalog?authSource=admin
+    depends_on:
+      - mongodb
+    networks:
+      - app_network
+
+volumes:
+  mongo_data:
+
+networks:
+  app_network:
+    driver: bridge
